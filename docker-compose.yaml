@@ -1,0 +1,21 @@
+# Usage: DOCKERHUB_USERNAME=<your Docker Hub user> docker compose up -d
+# (or put DOCKERHUB_USERNAME=<user> into a file called .env next to this file)
+services:
+  express-app:
+    image: ${DOCKERHUB_USERNAME:?set DOCKERHUB_USERNAME}/express-app:latest
+    ports:
+      - 8080:8080
+    container_name: express-app
+    labels:
+      # Only containers with this label are watched and updated by Watchtower
+      - com.centurylinklabs.watchtower.enable=true
+
+  watchtower:
+    image: nickfedor/watchtower
+    environment:
+      - WATCHTOWER_POLL_INTERVAL=60 # Poll Docker Hub every 60 seconds
+      - WATCHTOWER_LABEL_ENABLE=true # Update only labelled containers, not everything on the machine
+      - WATCHTOWER_CLEANUP=true # Remove the old image after updating
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    container_name: watchtower
